@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FoodHub</title>
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial}
+body{background:#f5f5f5}
+
+header{
+display:flex;justify-content:space-between;align-items:center;
+padding:15px 40px;background:#fff;box-shadow:0 2px 5px rgba(0,0,0,0.1);
+position:sticky;top:0;z-index:1000;
+}
+
+.nav-tabs{display:flex;gap:20px;align-items:center;}
+.nav-item{padding:8px 16px;cursor:pointer;border-radius:20px;font-weight:500;transition:0.3s;}
+.nav-item.active{background:#ff6b00;color:#fff;}
+.nav-item:hover{background:#ff8c00;color:#fff;}
+
+.logo{color:#ff6b00;font-size:24px;font-weight:bold}
+.container{width:85%;margin:auto;padding:20px 0;}
+
+.hero{text-align:center;padding:30px;display:none;}
+.hero.active{display:block;}
+.hero input{padding:10px;width:320px;border-radius:6px;border:1px solid #ccc}
+
+h2{margin:20px 0;text-align:center;}
+
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:20px;padding:20px 0;}
+
+.card,.food-card{background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 5px 15px rgba(0,0,0,0.1);text-align:center;padding:15px;transition:0.3s;}
+.card:hover,.food-card:hover{transform:translateY(-5px);box-shadow:0 10px 25px rgba(0,0,0,0.15);}
+.card img,.food-card img{width:100%;height:180px;object-fit:cover;border-radius:8px;}
+.card-body h3{margin:10px 0;}
+.offer{background:#ff6b00;color:#fff;padding:5px 10px;border-radius:20px;font-size:14px;display:inline-block;}
+
+.tabs{display:flex;gap:10px;margin:20px auto;justify-content:center;flex-wrap:wrap;}
+.tab{padding:12px 20px;background:#ddd;border-radius:25px;cursor:pointer;font-weight:500;transition:0.3s;}
+.tab.active{background:#ff6b00;color:#fff;box-shadow:0 4px 10px rgba(255,107,0,0.3);}
+.tab:hover{background:#ff8c00;color:#fff;}
+
+.category{display:none;}
+.category.active{display:grid;}
+
+.btn{background:#ff6b00;color:#fff;border:none;padding:12px 20px;border-radius:8px;cursor:pointer;font-size:16px;font-weight:500;width:100%;margin-top:10px;transition:0.3s;}
+.btn:hover{background:#e55a00;transform:translateY(-2px);box-shadow:0 4px 10px rgba(0,0,0,0.2);}
+
+.cart-box,.order-history,.order-status{position:fixed;right:20px;top:120px;width:380px;max-height:70vh;overflow-y:auto;background:#fff;padding:25px;border-radius:15px;box-shadow:0 10px 30px rgba(0,0,0,0.3);display:none;z-index:1001;}
+.cart-box.active,.order-history.active,.order-status.active{display:block;}
+
+.order-item{padding:15px;border-bottom:1px solid #eee;margin-bottom:10px;}
+.order-item:last-child{border-bottom:none;}
+.status-pending{background:#fff3cd;color:#856404;padding:6px 12px;border-radius:6px;font-size:13px;font-weight:500}
+.status-preparing{background:#d1ecf1;color:#0c5460;padding:6px 12px;border-radius:6px;font-size:13px;font-weight:500}
+.status-delivered{background:#d4edda;color:#155724;padding:6px 12px;border-radius:6px;font-size:13px;font-weight:500}
+
+.close-btn{position:absolute;top:15px;right:20px;cursor:pointer;font-size:24px;color:#999;font-weight:bold;}
+.close-btn:hover{color:#ff6b00;}
+</style>
+</head>
+
+<body>
+
+<header>
+<div class="logo">🍕 FoodHub</div>
+<div class="nav-tabs">
+<div class="nav-item active" onclick="showSection('home')">🏠 Home</div>
+<div class="nav-item" onclick="showSection('cart')" id="cartNav">🛒 Cart (0)</div>
+<div class="nav-item" onclick="showSection('orders')">📋 Orders</div>
+<div class="nav-item" onclick="showSection('status')">📦 Status</div>
+</div>
+</header>
+
+<!-- HOME SECTION -->
+<div id="home" class="home-section active">
+<div class="hero active">
+<h1>Order food from top restaurants</h1>
+<input id="searchInput" placeholder="Search food..." onkeyup="searchItems()">
+</div>
+
+<div class="container">
+<h2>🍽️ Top Restaurants</h2>
+<div class="grid">
+<div class="card searchable" data-name="spice garden">
+<img src="https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=300&h=180&fit=crop">
+<div class="card-body">
+<h3>🌶️ Spice Garden</h3>
+<span class="offer">50% OFF</span>
+</div>
+</div>
+<div class="card searchable" data-name="urban bites">
+<img src="https://images.unsplash.com/photo-1552566626-52f8b828add9?w=300&h=180&fit=crop">
+<div class="card-body">
+<h3>🍔 Urban Bites</h3>
+<span class="offer">40% OFF</span>
+</div>
+</div>
+<div class="card searchable" data-name="royal dine">
+<img src="https://images.unsplash.com/photo-1514933651103-005eec06c04b?w=300&h=180&fit=crop">
+<div class="card-body">
+<h3>👑 Royal Dine</h3>
+<span class="offer">60% OFF</span>
+</div>
+</div>
+<!-- NEW 4TH RESTAURANT ADDED -->
+<div class="card searchable" data-name="flavor fusion">
+<img src="https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=300&h=180&fit=crop">
+<div class="card-body">
+<h3>🌮 Flavor Fusion</h3>
+<span class="offer">30% OFF</span>
+</div>
+</div>
+</div>
+
+<h2>🍛 Choose Category</h2>
+<div class="tabs">
+<div class="tab active" onclick="showCategory('south',this)">🇮🇳 South Indian</div>
+<div class="tab" onclick="showCategory('chinese',this)">🇨🇳 Chinese</div>
+<div class="tab" onclick="showCategory('dessert',this)">🍰 Desserts</div>
+</div>
+
+<!-- SOUTH INDIAN - DEFAULT ACTIVE -->
+<div id="south" class="grid category active">
+<div class="food-card searchable" data-name="dosa">
+<img src="https://pplx-res.cloudinary.com/image/upload/pplx_search_images/9c1f48b3a07c2a5bafd22f6b3f84ac24ae3d49e2.jpg?w=300&h=180&fit=crop[image:35]">
+<h3>🥞 Dosa</h3><button class="btn" onclick="addToCart('Dosa',120)">Add ₹120</button>
+</div>
+<div class="food-card searchable" data-name="idli">
+<img src="https://images.unsplash.com/photo-1604908176997-125f25cc6f3d?w=300&h=180&fit=crop">
+<h3>🥟 Idli</h3><button class="btn" onclick="addToCart('Idli',80)">Add ₹80</button>
+</div>
+<div class="food-card searchable" data-name="vada">
+<img src="https://pplx-res.cloudinary.com/image/upload/pplx_search_images/a66d9ba6fae7ac4c60af3bc0070afb67a58637dd.jpg?w=300&h=180&fit=crop [image:36]">
+<h3>🍩 Vada</h3><button class="btn" onclick="addToCart('Vada',70)">Add ₹70</button>
+</div>
+<div class="food-card searchable" data-name="pongal">
+<img src="https://pplx-res.cloudinary.com/image/upload/pplx_search_images/c9f63e46ecb3542107361">
+<h3>🍚 Pongal</h3><button class="btn" onclick="addToCart('Pongal',90)">Add ₹90</button>
+</div>
+</div>
+
+<!-- CHINESE -->
+<div id="chinese" class="grid category">
+<div class="food-card searchable" data-name="fried rice">
+<img src="https://images.unsplash.com/photo-1579586140626-0ed2969a9622?w=400&h=200&fit=crop">
+<h3>🍚 Fried Rice</h3><button class="btn" onclick="addToCart('Fried Rice',200)">Add ₹200</button>
+</div>
+<div class="food-card searchable" data-name="noodles">
+<img src="https://images.unsplash.com/photo-1541599468178-c4e7a7a1e7d0?w=300&h=180&fit=crop">
+<h3>🍜 Noodles</h3><button class="btn" onclick="addToCart('Noodles',180)">Add ₹180</button>
+</div>
+<div class="food-card searchable" data-name="manchurian">
+<img src="https://images.unsplash.com/photo-1603276894843-9d0a6e99e65f?w=300&h=180&fit=crop">
+<h3>🥟 Manchurian</h3><button class="btn" onclick="addToCart('Manchurian',150)">Add ₹150</button>
+</div>
+<div class="food-card searchable" data-name="spring roll">
+<img src="https://images.unsplash.com/photo-1615486368128-b41812f5e62a?w=300&h=180&fit=crop">
+<h3>🥟 Spring Roll</h3><button class="btn" onclick="addToCart('Spring Roll',140)">Add ₹140</button>
+</div>
+</div>
+
+<!-- DESSERTS -->
+<div id="dessert" class="grid category">
+<div class="food-card searchable" data-name="cake">
+<img src="https://images.unsplash.com/photo-1562440499-64d26a366e1d?w=300&h=180&fit=crop">
+<h3>🍰 Cake</h3><button class="btn" onclick="addToCart('Cake',150)">Add ₹150</button>
+</div>
+<div class="food-card searchable" data-name="ice cream">
+<img src="https://images.unsplash.com/photo-1563805042-7684c019e1cb?w=300&h=180&fit=crop">
+<h3>🍦 Ice Cream</h3><button class="btn" onclick="addToCart('Ice Cream',100)">Add ₹100</button>
+</div>
+<div class="food-card searchable" data-name="gulab jamun">
+<img src="https://pplx-res.cloudinary.com/image/upload/pplx_search_images/bb42e956ec08824524c6c1a1ba7b534125fbf5f7.jpg?w=300&h=180&fit=crop [image:14]">
+<h3>🍮 Gulab Jamun</h3><button class="btn" onclick="addToCart('Gulab Jamun',120)">Add ₹120</button>
+</div>
+<div class="food-card searchable" data-name="brownie">
+<img src="https://images.unsplash.com/photo-1578985545062-69928b1d9587?w=300&h=180&fit=crop">
+<h3>🍫 Brownie</h3><button class="btn" onclick="addToCart('Brownie',130)">Add ₹130</button>
+</div>
+</div>
+</div>
+</div>
+
+<!-- CART -->
+<div id="cartBox" class="cart-box">
+<span class="close-btn" onclick="closeAllPanels()">&times;</span>
+<h3>🛒 Your Cart</h3>
+<div id="cartItems">No items</div>
+<p style="font-size:18px;margin:20px 0;"><strong>Total: ₹<span id="cartTotal">0</span></strong></p>
+<button class="btn" style="width:100%;padding:15px;font-size:18px;" onclick="checkout()">🚀 Place Order</button>
+</div>
+
+<!-- ORDER HISTORY -->
+<div id="orderHistory" class="order-history">
+<span class="close-btn" onclick="closeAllPanels()">&times;</span>
+<h3>📋 Order History</h3>
+<div id="historyList">No orders yet</div>
+</div>
+
+<!-- ORDER STATUS -->
+<div id="orderStatus" class="order-status">
+<span class="close-btn" onclick="closeAllPanels()">&times;</span>
+<h3>📦 Order Status</h3>
+<div id="statusList">
+<div class="order-item">
+<strong>Order #12345</strong><br>
+<span class="status-delivered">✅ Delivered</span><br>
+Dosa x2, Idli x1 - ₹310<br>
+Delivered: Mar 31, 2026 1:30 PM[file:1][file:2][file:3]
+</div>
+</div>
+</div>
+
+<script>
+let cart = [], total = 0;
+let orderHistory = [];
+
+function showSection(section) {
+    document.querySelectorAll('.nav-item').forEach(item => item.classList.remove('active'));
+    event.target.classList.add('active');
+    
+    closeAllPanels();
+    if (section === 'home') {
+        document.getElementById('home').classList.add('active');
+    } else if (section === 'cart') {
+        updateCartDisplay();
+        document.getElementById('cartBox').classList.add('active');
+    } else if (section === 'orders') {
+        updateOrderHistory();
+        document.getElementById('orderHistory').classList.add('active');
+    } else if (section === 'status') {
+        document.getElementById('orderStatus').classList.add('active');
+    }
+}
+
+function closeAllPanels() {
+    document.querySelectorAll('.cart-box, .order-history, .order-status').forEach(panel => {
+        panel.classList.remove('active');
+    });
+}
+
+function addToCart(name, price) {
+    cart.push({name, price, id: Date.now()});
+    total += price;
+    updateCartDisplay();
+    updateCartNav();
+}
+
+function updateCartDisplay() {
+    document.getElementById("cartTotal").innerText = total;
+    let html = cart.map(item => 
+        `<div class="order-item">
+            ${item.name} - ₹${item.price}
+            <button class="btn" style="float:right;font-size:12px;padding:6px 12px;width:auto;" onclick="removeFromCart(${item.id})">❌</button>
+        </div>`
+    ).join('') || "No items";
+    document.getElementById("cartItems").innerHTML = html;
+}
+
+function updateCartNav() {
+    document.getElementById('cartNav').innerHTML = `🛒 Cart (${cart.length})`;
+}
+
+function removeFromCart(id) {
+    const item = cart.find(item => item.id === id);
+    if (item) {
+        total -= item.price;
+        cart = cart.filter(i => i.id !== id);
+        updateCartDisplay();
+        updateCartNav();
+    }
+}
+
+function checkout() {
+    if (cart.length === 0) return alert("Cart is empty!");
+    
+    const orderId = 'ORD' + Date.now().toString().slice(-6);
+    orderHistory.unshift({
+        id: orderId,
+        items: [...cart],
+        total: total,
+        date: new Date().toLocaleString('en-IN'),
+        status: 'pending'
+    });
+    
+    alert(`✅ Order #${orderId} placed successfully!`);
+    cart = []; total = 0;
+    updateCartDisplay();
+    updateCartNav();
+    updateOrderHistory();
+}
+
+function updateOrderHistory() {
+    const html = orderHistory.map(order => 
+        `<div class="order-item">
+            <strong>${order.id}</strong><br>
+            ${order.items.length} items - ₹${order.total}<br>
+            <span class="status-${order.status}">${order.status.charAt(0).toUpperCase() + order.status.slice(1)}</span><br>
+            ${order.date}
+        </div>`
+    ).join('') || "No orders yet";
+    document.getElementById("historyList").innerHTML = html;
+}
+
+function showCategory(id, el) {
+    document.querySelectorAll(".category").forEach(c => c.classList.remove("active"));
+    document.getElementById(id).classList.add("active");
+    document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
+    el.classList.add("active");
+}
+
+function searchItems() {
+    let input = document.getElementById("searchInput").value.toLowerCase();
+    document.querySelectorAll(".searchable").forEach(card => {
+        let text = card.getAttribute("data-name");
+        card.style.display = text.includes(input) || input === "" ? "" : "none";
+    });
+}
+
+// Initialize
+updateCartNav();
+</script>
+
+</body>
+</html>
